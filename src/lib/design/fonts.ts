@@ -35,37 +35,45 @@ const FALLBACK: Record<Font['kind'], string> = {
   yours: 'sans-serif',
 };
 
+// Font stylesheets are imported as text and added to the page. (Importing .css files directly from
+// code works on the dev server, but the production build dropped those files, so fonts failed to load.)
+const css = (p: Promise<{ default: string }>) =>
+  p.then((m) => {
+    const el = document.createElement('style');
+    el.textContent = m.default;
+    document.head.append(el);
+  });
 const v = (id: string, name: string, kind: FontKind, min: number, max: number, italic: boolean, load: () => Promise<unknown>): Font => ({ id, name, family: `${name} Variable`, kind, min, max, italic, pkg: `@fontsource-variable/${id}`, load });
 const s = (id: string, name: string, kind: FontKind, weights: number[], italic: boolean, load: () => Promise<unknown>): Font => ({ id, name, family: name, kind, min: weights[0], max: weights[weights.length - 1], italic, weights, pkg: `@fontsource/${id}`, load });
 
 // Vite needs each import written out in full.
 export const FONTS: Font[] = [
-  v('inter', 'Inter', 'sans', 100, 900, true, () => Promise.all([import('@fontsource-variable/inter/wght.css'), import('@fontsource-variable/inter/wght-italic.css')])),
-  v('roboto', 'Roboto', 'sans', 100, 900, true, () => Promise.all([import('@fontsource-variable/roboto/wght.css'), import('@fontsource-variable/roboto/wght-italic.css')])),
-  v('open-sans', 'Open Sans', 'sans', 300, 800, true, () => Promise.all([import('@fontsource-variable/open-sans/wght.css'), import('@fontsource-variable/open-sans/wght-italic.css')])),
-  v('montserrat', 'Montserrat', 'sans', 100, 900, true, () => Promise.all([import('@fontsource-variable/montserrat/wght.css'), import('@fontsource-variable/montserrat/wght-italic.css')])),
-  v('work-sans', 'Work Sans', 'sans', 100, 900, true, () => Promise.all([import('@fontsource-variable/work-sans/wght.css'), import('@fontsource-variable/work-sans/wght-italic.css')])),
-  v('dm-sans', 'DM Sans', 'sans', 100, 1000, true, () => Promise.all([import('@fontsource-variable/dm-sans/wght.css'), import('@fontsource-variable/dm-sans/wght-italic.css')])),
-  v('plus-jakarta-sans', 'Plus Jakarta Sans', 'sans', 200, 800, true, () => Promise.all([import('@fontsource-variable/plus-jakarta-sans/wght.css'), import('@fontsource-variable/plus-jakarta-sans/wght-italic.css')])),
-  v('manrope', 'Manrope', 'sans', 200, 800, false, () => import('@fontsource-variable/manrope/wght.css')),
-  v('raleway', 'Raleway', 'sans', 100, 900, true, () => Promise.all([import('@fontsource-variable/raleway/wght.css'), import('@fontsource-variable/raleway/wght-italic.css')])),
-  v('nunito', 'Nunito', 'sans', 200, 1000, true, () => Promise.all([import('@fontsource-variable/nunito/wght.css'), import('@fontsource-variable/nunito/wght-italic.css')])),
-  v('outfit', 'Outfit', 'sans', 100, 900, false, () => import('@fontsource-variable/outfit/wght.css')),
-  v('space-grotesk', 'Space Grotesk', 'sans', 300, 700, false, () => import('@fontsource-variable/space-grotesk/wght.css')),
-  v('playfair-display', 'Playfair Display', 'serif', 400, 900, true, () => Promise.all([import('@fontsource-variable/playfair-display/wght.css'), import('@fontsource-variable/playfair-display/wght-italic.css')])),
-  v('lora', 'Lora', 'serif', 400, 700, true, () => Promise.all([import('@fontsource-variable/lora/wght.css'), import('@fontsource-variable/lora/wght-italic.css')])),
-  v('merriweather', 'Merriweather', 'serif', 300, 900, true, () => Promise.all([import('@fontsource-variable/merriweather/wght.css'), import('@fontsource-variable/merriweather/wght-italic.css')])),
-  v('source-serif-4', 'Source Serif 4', 'serif', 200, 900, true, () => Promise.all([import('@fontsource-variable/source-serif-4/wght.css'), import('@fontsource-variable/source-serif-4/wght-italic.css')])),
-  v('fraunces', 'Fraunces', 'serif', 100, 900, true, () => Promise.all([import('@fontsource-variable/fraunces/wght.css'), import('@fontsource-variable/fraunces/wght-italic.css')])),
-  v('eb-garamond', 'EB Garamond', 'serif', 400, 800, true, () => Promise.all([import('@fontsource-variable/eb-garamond/wght.css'), import('@fontsource-variable/eb-garamond/wght-italic.css')])),
-  v('crimson-pro', 'Crimson Pro', 'serif', 200, 900, true, () => Promise.all([import('@fontsource-variable/crimson-pro/wght.css'), import('@fontsource-variable/crimson-pro/wght-italic.css')])),
-  s('libre-baskerville', 'Libre Baskerville', 'serif', [400, 500, 600, 700], true, () => Promise.all([import('@fontsource/libre-baskerville/400.css'), import('@fontsource/libre-baskerville/500.css'), import('@fontsource/libre-baskerville/600.css'), import('@fontsource/libre-baskerville/700.css'), import('@fontsource/libre-baskerville/400-italic.css')])),
-  v('oswald', 'Oswald', 'display', 200, 700, false, () => import('@fontsource-variable/oswald/wght.css')),
-  s('bebas-neue', 'Bebas Neue', 'display', [400], false, () => import('@fontsource/bebas-neue/400.css')),
-  s('dm-serif-display', 'DM Serif Display', 'display', [400], true, () => Promise.all([import('@fontsource/dm-serif-display/400.css'), import('@fontsource/dm-serif-display/400-italic.css')])),
-  v('jetbrains-mono', 'JetBrains Mono', 'mono', 100, 800, true, () => Promise.all([import('@fontsource-variable/jetbrains-mono/wght.css'), import('@fontsource-variable/jetbrains-mono/wght-italic.css')])),
-  v('fira-code', 'Fira Code', 'mono', 300, 700, false, () => import('@fontsource-variable/fira-code/wght.css')),
-  s('ibm-plex-mono', 'IBM Plex Mono', 'mono', [400, 500, 600, 700], true, () => Promise.all([import('@fontsource/ibm-plex-mono/400.css'), import('@fontsource/ibm-plex-mono/500.css'), import('@fontsource/ibm-plex-mono/600.css'), import('@fontsource/ibm-plex-mono/700.css'), import('@fontsource/ibm-plex-mono/400-italic.css')])),
+  v('inter', 'Inter', 'sans', 100, 900, true, () => Promise.all([css(import('@fontsource-variable/inter/wght.css?inline')), css(import('@fontsource-variable/inter/wght-italic.css?inline'))])),
+  v('roboto', 'Roboto', 'sans', 100, 900, true, () => Promise.all([css(import('@fontsource-variable/roboto/wght.css?inline')), css(import('@fontsource-variable/roboto/wght-italic.css?inline'))])),
+  v('open-sans', 'Open Sans', 'sans', 300, 800, true, () => Promise.all([css(import('@fontsource-variable/open-sans/wght.css?inline')), css(import('@fontsource-variable/open-sans/wght-italic.css?inline'))])),
+  v('montserrat', 'Montserrat', 'sans', 100, 900, true, () => Promise.all([css(import('@fontsource-variable/montserrat/wght.css?inline')), css(import('@fontsource-variable/montserrat/wght-italic.css?inline'))])),
+  v('work-sans', 'Work Sans', 'sans', 100, 900, true, () => Promise.all([css(import('@fontsource-variable/work-sans/wght.css?inline')), css(import('@fontsource-variable/work-sans/wght-italic.css?inline'))])),
+  v('dm-sans', 'DM Sans', 'sans', 100, 1000, true, () => Promise.all([css(import('@fontsource-variable/dm-sans/wght.css?inline')), css(import('@fontsource-variable/dm-sans/wght-italic.css?inline'))])),
+  v('plus-jakarta-sans', 'Plus Jakarta Sans', 'sans', 200, 800, true, () => Promise.all([css(import('@fontsource-variable/plus-jakarta-sans/wght.css?inline')), css(import('@fontsource-variable/plus-jakarta-sans/wght-italic.css?inline'))])),
+  v('manrope', 'Manrope', 'sans', 200, 800, false, () => css(import('@fontsource-variable/manrope/wght.css?inline'))),
+  v('raleway', 'Raleway', 'sans', 100, 900, true, () => Promise.all([css(import('@fontsource-variable/raleway/wght.css?inline')), css(import('@fontsource-variable/raleway/wght-italic.css?inline'))])),
+  v('nunito', 'Nunito', 'sans', 200, 1000, true, () => Promise.all([css(import('@fontsource-variable/nunito/wght.css?inline')), css(import('@fontsource-variable/nunito/wght-italic.css?inline'))])),
+  v('outfit', 'Outfit', 'sans', 100, 900, false, () => css(import('@fontsource-variable/outfit/wght.css?inline'))),
+  v('space-grotesk', 'Space Grotesk', 'sans', 300, 700, false, () => css(import('@fontsource-variable/space-grotesk/wght.css?inline'))),
+  v('playfair-display', 'Playfair Display', 'serif', 400, 900, true, () => Promise.all([css(import('@fontsource-variable/playfair-display/wght.css?inline')), css(import('@fontsource-variable/playfair-display/wght-italic.css?inline'))])),
+  v('lora', 'Lora', 'serif', 400, 700, true, () => Promise.all([css(import('@fontsource-variable/lora/wght.css?inline')), css(import('@fontsource-variable/lora/wght-italic.css?inline'))])),
+  v('merriweather', 'Merriweather', 'serif', 300, 900, true, () => Promise.all([css(import('@fontsource-variable/merriweather/wght.css?inline')), css(import('@fontsource-variable/merriweather/wght-italic.css?inline'))])),
+  v('source-serif-4', 'Source Serif 4', 'serif', 200, 900, true, () => Promise.all([css(import('@fontsource-variable/source-serif-4/wght.css?inline')), css(import('@fontsource-variable/source-serif-4/wght-italic.css?inline'))])),
+  v('fraunces', 'Fraunces', 'serif', 100, 900, true, () => Promise.all([css(import('@fontsource-variable/fraunces/wght.css?inline')), css(import('@fontsource-variable/fraunces/wght-italic.css?inline'))])),
+  v('eb-garamond', 'EB Garamond', 'serif', 400, 800, true, () => Promise.all([css(import('@fontsource-variable/eb-garamond/wght.css?inline')), css(import('@fontsource-variable/eb-garamond/wght-italic.css?inline'))])),
+  v('crimson-pro', 'Crimson Pro', 'serif', 200, 900, true, () => Promise.all([css(import('@fontsource-variable/crimson-pro/wght.css?inline')), css(import('@fontsource-variable/crimson-pro/wght-italic.css?inline'))])),
+  s('libre-baskerville', 'Libre Baskerville', 'serif', [400, 500, 600, 700], true, () => Promise.all([css(import('@fontsource/libre-baskerville/400.css?inline')), css(import('@fontsource/libre-baskerville/500.css?inline')), css(import('@fontsource/libre-baskerville/600.css?inline')), css(import('@fontsource/libre-baskerville/700.css?inline')), css(import('@fontsource/libre-baskerville/400-italic.css?inline'))])),
+  v('oswald', 'Oswald', 'display', 200, 700, false, () => css(import('@fontsource-variable/oswald/wght.css?inline'))),
+  s('bebas-neue', 'Bebas Neue', 'display', [400], false, () => css(import('@fontsource/bebas-neue/400.css?inline'))),
+  s('dm-serif-display', 'DM Serif Display', 'display', [400], true, () => Promise.all([css(import('@fontsource/dm-serif-display/400.css?inline')), css(import('@fontsource/dm-serif-display/400-italic.css?inline'))])),
+  v('jetbrains-mono', 'JetBrains Mono', 'mono', 100, 800, true, () => Promise.all([css(import('@fontsource-variable/jetbrains-mono/wght.css?inline')), css(import('@fontsource-variable/jetbrains-mono/wght-italic.css?inline'))])),
+  v('fira-code', 'Fira Code', 'mono', 300, 700, false, () => css(import('@fontsource-variable/fira-code/wght.css?inline'))),
+  s('ibm-plex-mono', 'IBM Plex Mono', 'mono', [400, 500, 600, 700], true, () => Promise.all([css(import('@fontsource/ibm-plex-mono/400.css?inline')), css(import('@fontsource/ibm-plex-mono/500.css?inline')), css(import('@fontsource/ibm-plex-mono/600.css?inline')), css(import('@fontsource/ibm-plex-mono/700.css?inline')), css(import('@fontsource/ibm-plex-mono/400-italic.css?inline'))])),
 ];
 
 export const fontById = (id: string, extra: Font[] = []) => FONTS.find((f) => f.id === id) ?? extra.find((f) => f.id === id);

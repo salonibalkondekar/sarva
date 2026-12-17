@@ -4,7 +4,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { readFileSync, mkdirSync } from 'node:fs';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-export const BASE = 'http://127.0.0.1:4321/sarva';
+export const BASE = process.env.BASE || 'http://127.0.0.1:4321/sarva';
 export const fx = (n) => decodeURIComponent(new URL(`./fixtures/${n}`, import.meta.url).pathname);
 export const out = (n) => decodeURIComponent(new URL(`./out/${n}`, import.meta.url).pathname);
 mkdirSync(new URL('./out/', import.meta.url), { recursive: true });
