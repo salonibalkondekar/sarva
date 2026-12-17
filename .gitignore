@@ -13,3 +13,4 @@ docs/jellykit-feature-parity.md
 .claude/
 .env*
 *.log
+.vercel
