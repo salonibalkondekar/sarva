@@ -1,11 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "framework": null,
+  "buildCommand": "npm run build && rm -rf vercel-out && mkdir vercel-out && mv dist vercel-out/sarva",
+  "outputDirectory": "vercel-out",
   "trailingSlash": true,
   "redirects": [{ "source": "/", "destination": "/sarva/", "permanent": false }],
-  "rewrites": [{ "source": "/sarva/:path*", "destination": "/:path*" }],
   "headers": [
     { "source": "/sarva/_astro/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/sarva/(models|vendor|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
