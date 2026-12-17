@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHost from '../../tools/ToolHost.tsx';
+import { getCategory, readyTools, type Tool } from '../../data/registry.ts';
+import { categoryHref } from '../../lib/paths.ts';
+
+export function getStaticPaths() {
+  return readyTools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+const info = tool.ready!;
+const category = getCategory(tool.category)!;
+---
+<Base
+  title={`${tool.name} · Sarva`}
+  description={info.description}
+  active={category.id}
+  heading={{ over: category.name, overHref: categoryHref(category.id), name: tool.name }}
+  tool={tool}
+>
+  <ToolHost client:only="react" impl={info.impl} slug={tool.slug}>
+    <div slot="fallback" class="cat-soft m-6 h-40 rounded-2xl border" aria-busy="true"></div>
+  </ToolHost>
+</Base>

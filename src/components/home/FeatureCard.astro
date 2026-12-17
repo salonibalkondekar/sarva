@@ -1,0 +1,32 @@
+---
+import type { Tool } from '../../data/registry.ts';
+import { categoryIcons } from '../../data/icons.ts';
+import { short, shortName } from '../../data/look.ts';
+import { toolHref } from '../../lib/paths.ts';
+import { getCategory } from '../../data/registry.ts';
+import Art from './Art.astro';
+interface Props { tool: Tool; big?: boolean }
+const { tool, big } = Astro.props;
+const cat = getCategory(tool.category)!;
+const icon = tool.ready?.icon ?? categoryIcons[tool.category];
+---
+<a href={toolHref(tool.slug)} class="feature card group flex flex-col overflow-hidden text-ink no-underline transition-shadow hover:shadow-[0_18px_40px_-20px_rgb(0_0_0/0.45)]" data-feature={tool.slug}>
+  <span class="flex items-center justify-between border-b border-line px-5 py-3 text-[13px] font-medium text-muted">
+    <span>{shortName(cat.id, cat.name)}</span><span>Featured</span>
+  </span>
+  <span class:list={['folder hatch border-b border-line', big ? 'h-[300px]' : 'h-[220px]']}>
+    <span class="back"></span>
+    <span class="sheet s1"></span>
+    <span class="sheet s2"></span>
+    <Art slug={tool.slug} />
+    <span class="flap"></span>
+  </span>
+  <span class="flex flex-1 flex-col gap-2 p-5">
+    <span class="flex items-center gap-3">
+      <span class="cat-tile flex h-10 w-10 flex-none items-center justify-center rounded-lg" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={icon}/></svg></span>
+      <span class="h-display text-[24px] font-bold leading-tight tracking-[-0.03em]">{tool.name}</span>
+    </span>
+    <span class="text-[15px] leading-normal text-ink2">{short(tool)}</span>
+    <span class="go mt-auto flex items-center justify-end gap-1.5 pt-2 text-[14px] font-semibold tracking-wide">Open <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </span>
+</a>

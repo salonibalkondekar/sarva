@@ -1,0 +1,11 @@
+Date	Region	Product	Units	Revenue	Rep email
+2026-01-01	North	Tea	42	$147.00	north@example.com
+2026-01-04	South	Tea	13	$45.50	south@example.com
+2026-01-07	East	Cocoa	26	$130.00	east@example.com
+2026-01-10	West	Tea	35	$122.50	west@example.com
+2026-01-13	North	Cocoa	27	$135.00	north@example.com
+2026-01-16	South	Cocoa	30	$150.00	south@example.com
+2026-01-19	East	Cocoa	15	$75.00	east@example.com
+2026-01-22	West	Coffee	33	$140.25	west@example.com
+2026-01-25	North	Cocoa	7	$35.00	north@example.com
+2026-01-28	South	Cocoa	24	$120.00	south@example.com

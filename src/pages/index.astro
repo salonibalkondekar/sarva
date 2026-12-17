@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeDrop from '../components/HomeDrop.tsx';
+import HomeYours from '../components/home/HomeYours.tsx';
+import Section from '../components/home/Section.astro';
+import Popular from '../components/home/Popular.astro';
+import { categories, readyTools } from '../data/registry.ts';
+import { categoryIcons } from '../data/icons.ts';
+import { categoryHue, COMMON_TASKS, hueStyle, SECTIONS, shortName, short, startHere } from '../data/look.ts';
+import { categoryHref, href, toolHref } from '../lib/paths.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dropTools = readyTools.map((t) => ({
+  slug: t.slug,
+  name: t.name,
+  group: t.group,
+  mime: t.ready!.accepts?.mime ?? [],
+  ext: t.ready!.accepts?.ext ?? [],
+}));
+const count = readyTools.length;
+const lite = readyTools.map((t) => ({ slug: t.slug, name: t.name, icon: t.ready?.icon ?? categoryIcons[t.category], hue: categoryHue[t.category] ?? 175 }));
+const tasks = COMMON_TASKS.map((s) => readyTools.find((t) => t.slug === s)).filter((t) => t !== undefined);
+const order = SECTIONS.map((p) => categories.find((c) => c.id === p.id)!);
+---
+<Base
+  title="Sarva: all of it"
+  description={`${count} free tools for PDFs, images, video, data and code that run in your browser. No upload, no sign-up.`}
+  active="home"
+  wide
+>
+  <div class="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,500px)] xl:gap-12">
+    <section class="flex min-w-0 flex-col gap-6">
+      <div class="flex flex-wrap items-center gap-3 text-sm font-medium text-ink2">
+        <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true"></span>Runs in your browser</span>
+        <span class="flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+          No upload, no sign-up
+        </span>
+      </div>
+
+      <h1 class="m-0 flex flex-col gap-3">
+        <span class="flex flex-wrap items-center gap-3">
+          <span class="h-hero text-[44px] sm:text-[52px]">Sarva.</span>
+          <span class="rounded-full bg-mark px-3 py-1 text-[15px] font-semibold text-mark-ink" lang="sa" title="Sarva is Sanskrit for “all”">सर्व · “all of it”</span>
+        </span>
+        <span class="h-hero text-[52px] sm:text-[78px] xl:text-[84px]">Every tool<br />for every file.</span>
+        <span class="h-hero text-[34px] sm:text-[50px] xl:text-[54px]">On your own <span class="mark">device.</span></span>
+      </h1>
+
+      <div class="flex max-w-[700px] flex-col gap-3">
+        <p class="m-0 text-xl leading-normal text-ink">PDFs. Images. Video. Data. Code. <strong>Everything runs inside your browser</strong>, so your files never leave this device.</p>
+        <p class="m-0 text-[17px] leading-relaxed text-muted">{count} free tools to merge and sign PDFs, shrink photos, turn Word and Excel into PDF, cut video, clean up data and format code. No account, no watermark.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a href={href('/all/')} class="btn btn-primary h-12 px-5 text-[16px] no-underline">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          All {count} tools
+        </a>
+        <a href={href('/privacy/')} class="btn btn-ghost h-12 px-5 text-[16px] no-underline">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          How privacy works
+        </a>
+      </div>
+
+      <HomeDrop client:load tools={dropTools} base={base} />
+    </section>
+
+    <aside aria-labelledby="start-here" class="card overflow-hidden xl:sticky xl:top-20">
+      <div class="flex items-center gap-3 border-b border-line px-5 py-4">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-ink-btn text-on-ink" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg>
+        </span>
+        <div class="flex min-w-0 flex-col">
+          <h2 id="start-here" class="h-display m-0 text-[17px] font-semibold">Start here</h2>
+          <span class="text-[13px] text-muted">Good places to begin</span>
+        </div>
+      </div>
+      <ul class="m-0 grid list-none grid-cols-1 p-0 sm:grid-cols-2">
+        {startHere.map((t) => (
+          <li class="border-b border-line sm:odd:border-r" style={hueStyle(t.category)}>
+            <a href={toolHref(t.slug)} class="group flex h-full items-start gap-3 px-4 py-3.5 text-ink no-underline hover:bg-surface2">
+              <span class="cat-tile flex h-10 w-10 flex-none items-center justify-center rounded-lg" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={t.ready?.icon ?? categoryIcons[t.category]}/></svg>
+              </span>
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-[15px] font-semibold">{t.name}</span>
+                <span class="text-[13px] leading-snug text-muted">{short(t)}</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-1 flex-none text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button type="button" data-search-open class="flex w-full items-center gap-3 border-0 bg-surface2 px-5 py-4 text-left text-ink hover:bg-line">
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="text-[15px] font-semibold">Looking for something else?</span>
+          <span class="text-[13px] text-muted">Search all {count} tools by what you want to do</span>
+        </span>
+        <span class="flex gap-1" aria-hidden="true"><span class="kbd">⌘</span><span class="kbd">K</span></span>
+      </button>
+    </aside>
+  </div>
+
+  <HomeYours client:load tools={lite} base={base} />
+
+  <Popular />
+
+  <section class="flex flex-col gap-5" aria-labelledby="tasks">
+    <div class="flex items-center gap-4">
+      <h2 id="tasks" class="h-hero m-0 text-[34px]">Common tasks</h2>
+      <span class="h-px flex-1 bg-line-strong" aria-hidden="true"></span>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      {tasks.map((t) => (
+        <a href={toolHref(t.slug)} style={hueStyle(t.category)} class="card lift flex items-center gap-2.5 py-1.5 pl-1.5 pr-3.5 text-[15px] font-semibold text-ink no-underline">
+          <span class="cat-tile flex h-8 w-8 flex-none items-center justify-center rounded-md" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={t.ready?.icon ?? categoryIcons[t.category]}/></svg></span>
+          {t.name}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-5" aria-labelledby="browse">
+    <div class="flex items-center gap-4">
+      <h2 id="browse" class="h-hero m-0 text-[34px]">Browse {count} tools</h2>
+      <span class="h-px flex-1 bg-line-strong" aria-hidden="true"></span>
+      <a href={href('/all/')} class="flex items-center gap-1.5 text-sm font-semibold text-ink no-underline hover:underline">All {count} tools →</a>
+    </div>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+      {order.map((c) => (
+        <a href={categoryHref(c.id)} style={hueStyle(c.id)} class="card lift flex flex-col gap-5 p-4 text-ink no-underline" title={c.name}>
+          <span class="flex items-start justify-between">
+            <span class="cat-tile flex h-12 w-12 items-center justify-center rounded-xl" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={categoryIcons[c.id]}/></svg></span>
+            <span class="h-hero num text-[30px]">{c.tools.length}</span>
+          </span>
+          <span class="text-[17px] font-semibold">{shortName(c.id, c.name)}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {SECTIONS.map((plan, i) => <Section plan={plan} n={i + 1} />)}
+</Base>

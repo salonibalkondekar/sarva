@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import CategoryHero from '../../components/CategoryHero.astro';
+import SavedTools from '../../components/SavedTools.tsx';
+import { readyTools } from '../../data/registry.ts';
+import { categoryIcons } from '../../data/icons.ts';
+import { categoryHue, short } from '../../data/look.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const tools = readyTools.map((t) => ({ slug: t.slug, name: t.name, desc: short(t), icon: t.ready?.icon ?? categoryIcons[t.category], hue: categoryHue[t.category] ?? 175 }));
+---
+<Base title="Recent · Sarva" description="The tools you opened lately in this browser, newest first." active="recent" crumbs={[{ name: 'Recent' }]}>
+  <CategoryHero id="recent" title="Recent" blurb="The tools you opened lately in this browser, newest first." count={readyTools.length} label="Yours" />
+  <SavedTools client:load kind="recent" tools={tools} base={base} />
+</Base>

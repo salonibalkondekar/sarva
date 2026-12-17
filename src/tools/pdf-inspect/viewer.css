@@ -1,0 +1,10 @@
+/* Sarva touches for the PDF.js page viewer. */
+.sarva-viewer .pdfViewer { padding: 12px 0; }
+.sarva-viewer .pdfViewer .page {
+  border: 0;
+  margin: 0 auto 14px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  border-image: none;
+}
+.sarva-viewer .textLayer .highlight { background-color: rgb(255 200 0 / 0.45); }
+.sarva-viewer .textLayer .highlight.selected { background-color: rgb(13 127 116 / 0.55); }

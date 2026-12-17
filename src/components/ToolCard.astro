@@ -1,0 +1,25 @@
+---
+import type { Tool } from '../data/registry.ts';
+import { categoryIcons } from '../data/icons.ts';
+import { hueStyle, short } from '../data/look.ts';
+import { toolHref } from '../lib/paths.ts';
+
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+---
+{tool.ready ? (
+  <a href={toolHref(tool.slug)} style={hueStyle(tool.category)} class="card group flex min-h-11 items-start gap-3 p-4 text-ink no-underline transition-shadow hover:border-line-strong hover:shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)]">
+    <span class="cat-tile flex h-9 w-9 flex-none items-center justify-center rounded-lg" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={tool.ready.icon ?? categoryIcons[tool.category]}/></svg>
+    </span>
+    <span class="flex min-w-0 flex-col gap-1">
+      <span class="text-[15px] font-semibold leading-snug">{tool.name}</span>
+      <span class="text-[13px] leading-snug text-muted">{short(tool)}</span>
+    </span>
+  </a>
+) : (
+  <div class="flex flex-col gap-1 rounded-xl border border-dashed border-line p-4">
+    <span class="text-[15px] font-medium text-ink2">{tool.name}</span>
+    <span class="text-[13px] text-muted">Coming later</span>
+  </div>
+)}

@@ -1,0 +1,1 @@
+{"orders":[{"id":1,"customer":{"name":"Asha","city":"Pune"},"items":["pen","book"],"total":12.5,"placed":"2026-01-02T10:30:00Z"},{"id":2,"customer":{"name":"Ravi","city":"Delhi"},"items":["lamp"],"total":40,"paid":true}],"shops":[{"code":"P1","open":true},{"code":"D2","open":false}]}

@@ -1,0 +1,25 @@
+---
+// Sarva's mark: eight petals, one per colour, for "all of it". Same shape as public/favicon.svg.
+// It spins and blooms on hover (mouse) or tap (touch); styles are .flower in global.css.
+interface Props { class?: string }
+const { class: cls = 'h-8 w-8' } = Astro.props;
+const petals = ['#ef6f6c', '#f2a65a', '#e8c547', '#4fb286', '#0f766e', '#5b9bf0', '#9b7be8', '#e77fb3'];
+---
+<svg data-flower class:list={['flower flex-none', cls]} viewBox="0 0 64 64" aria-hidden="true">
+  <g transform="translate(32 32)">
+    {petals.map((c, i) => <g transform={`rotate(${i * 45})`}><rect class="petal" x="-5" y="-27" width="10" height="20" rx="5" fill={c} /></g>)}
+  </g>
+</svg>
+<script>
+  // Touch screens have no hover: a tap plays the same spin.
+  document.querySelectorAll<SVGElement>('[data-flower]').forEach((f) => {
+    const link = f.closest('a') ?? f;
+    link.addEventListener('pointerdown', (e) => {
+      if ((e as PointerEvent).pointerType === 'mouse') return;
+      f.classList.remove('spin');
+      void f.getBoundingClientRect();
+      f.classList.add('spin');
+    });
+    f.addEventListener('animationend', () => f.classList.remove('spin'));
+  });
+</script>

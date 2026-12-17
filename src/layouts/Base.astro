@@ -1,0 +1,226 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import Sidebar from '../components/Sidebar.astro';
+import SearchPalette from '../components/SearchPalette.tsx';
+import { href } from '../lib/paths.ts';
+import ToolBar from '../components/ToolBar.astro';
+import type { Tool } from '../data/registry.ts';
+import { hueStyle } from '../data/look.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  /** "home" or a category id, to highlight it in the sidebar. */
+  active?: string;
+  crumbs?: { name: string; href?: string }[];
+  /** Tool pages: show the tool name in the top bar and give the tool the whole screen. */
+  heading?: { over: string; overHref: string; name: string };
+  /** Tool pages: the tool, for the icon, favourite star and Related menu. */
+  tool?: Tool;
+  /** A wider page (the home page). */
+  wide?: boolean;
+}
+const { title, description, active, crumbs = [], heading, tool, wide } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')}>
+  <!-- Sets day or night mode before the page is drawn, so there is no flash. -->
+  <script is:inline>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('sarva-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3">Skip to content</a>
+  <div class="flex min-h-screen flex-col lg:flex-row">
+    <aside class="sticky top-0 hidden h-screen w-[248px] flex-none flex-col border-r border-line bg-bg lg:flex">
+      <div class="flex flex-col gap-3 px-3 pb-2 pt-3.5">
+        <a href={href('/')} class="flex items-center gap-2.5 px-1.5 text-ink no-underline">
+          <Logo class="h-8 w-8" />
+          <span class="h-display text-[21px] font-bold tracking-[-0.03em]">Sarva</span>
+        </a>
+        <button type="button" data-search-open class="flex h-11 items-center gap-2.5 rounded-lg border border-line-strong bg-surface px-3 text-left text-[15px] font-medium text-ink hover:border-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="flex-1">Search tools</span>
+          <span class="flex gap-1" aria-hidden="true"><span class="kbd">⌘</span><span class="kbd">K</span></span>
+        </button>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <Sidebar active={active} tool={tool?.slug} />
+      </div>
+      <nav aria-label="Site" class="flex gap-4 border-t border-line px-5 py-3.5 text-[13px]">
+        <a href={href('/privacy/')} class:list={['font-medium no-underline hover:text-ink', active === 'privacy' ? 'text-ink' : 'text-muted']}>Privacy</a>
+        <a href={href('/all/')} class:list={['font-medium no-underline hover:text-ink', active === 'all' ? 'text-ink' : 'text-muted']}>All tools</a>
+      </nav>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class:list={['flex min-h-14 flex-wrap items-center gap-3 border-b border-line px-4 py-2 lg:px-6', heading ? 'bg-bg' : 'sticky top-0 z-30 bg-bg/90 backdrop-blur']}>
+        <a href={href('/')} class="flex items-center gap-2 text-ink no-underline lg:hidden">
+          <Logo class="h-8 w-8" />
+          <span class:list={['h-display text-lg font-bold', heading && 'sr-only']}>Sarva</span>
+        </a>
+        {heading && tool && <ToolBar tool={tool} over={heading.over} overHref={heading.overHref} />}
+        <nav aria-label="Breadcrumb" class:list={['hidden text-sm text-muted', !heading && 'lg:block']}>
+          <ol class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+            {crumbs.length ? <li><a href={href('/')} class="font-medium text-muted no-underline hover:text-ink">Home</a></li> : <li><span class="font-medium text-muted" aria-current="page">Home</span></li>}
+            {crumbs.map((c) => (
+              <li class="flex items-center gap-2">
+                <span aria-hidden="true">/</span>
+                {c.href ? <a href={c.href} class="text-muted no-underline hover:text-ink">{c.name}</a> : <span class="font-semibold text-ink" aria-current="page">{c.name}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        {!heading && <span class="hidden h-5 w-px bg-line-strong lg:block" aria-hidden="true"></span>}
+        {heading && <div id="tool-actions" class="ml-auto flex flex-wrap items-center gap-2"></div>}
+        {(
+          <div class:list={['relative', !heading && 'order-3 ml-auto']}>
+            <button type="button" popovertarget="local-pop" class="flex h-9 items-center gap-2 rounded-lg border border-accent-strong/40 bg-accent-soft px-3 text-[13px] font-semibold text-accent-strong max-sm:w-9 max-sm:justify-center max-sm:px-0">
+              <span class="h-2 w-2 rounded-full bg-accent-strong" aria-hidden="true"></span>
+              <span class="max-sm:sr-only">Local</span>
+            </button>
+          </div>
+        )}
+        <button type="button" data-search-open class:list={['flex h-9 items-center gap-2 rounded-lg border-0 bg-transparent text-left text-sm font-medium text-ink2 hover:text-ink', heading ? 'w-9 flex-none justify-center px-0 lg:hidden' : 'order-1 px-1 max-lg:hidden']}>
+          {heading ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg> : <span class="flex gap-1" aria-hidden="true"><span class="kbd">⌘</span><span class="kbd">K</span></span>}
+          <span class:list={[heading && 'sr-only']}>{heading ? 'Search tools' : 'search'}</span>
+        </button>
+        {!heading && <button type="button" data-search-open aria-label="Search tools" class="icon-btn order-3 lg:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>}
+        <div role="group" aria-label="Colour mode" class="order-4 flex h-9 items-center rounded-lg border border-line bg-bg p-1">
+          <button type="button" data-theme-set="light" aria-pressed="false" class="flex h-full items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-[13px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <span class="sr-only">Day</span>
+          </button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" class="flex h-full items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-[13px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span class="sr-only">Night</span>
+          </button>
+        </div>
+        <details class="order-5 w-full lg:hidden">
+          <summary class="flex min-h-11 list-none items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-ink2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            All categories
+          </summary>
+          <div class="flex flex-col gap-2 pt-2"><Sidebar active={active} tool={tool?.slug} idPrefix="m" /></div>
+        </details>
+      </header>
+
+      {heading ? (
+        <main id="main" class="flex flex-1 flex-col" style={hueStyle(tool!.category)}><slot /></main>
+      ) : (
+        <main id="main" class:list={['mx-auto box-border flex w-full flex-1 flex-col px-4 py-8 lg:px-10 lg:py-10', wide ? 'max-w-[1360px] gap-20' : 'max-w-[1120px] gap-10']}>
+          <slot />
+        </main>
+      )}
+
+      {!heading && <footer class:list={['mx-auto box-border flex w-full flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-6 text-sm text-muted lg:px-10', wide ? 'max-w-[1360px]' : 'max-w-[1120px]']}>
+        <span>Sarva, made by Saloni Balkondekar</span>
+        <span>Your files never leave this device.</span>
+      </footer>}
+    </div>
+  </div>
+
+  {(
+    <div id="local-pop" popover class="m-0 w-[min(340px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl">
+      <div class="flex items-center gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-strong" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9.5 12l2 2 3.5-4"/></svg>
+        </span>
+        <p class="h-display m-0 text-base font-semibold">Working on this device</p>
+      </div>
+      <p class="m-0 mt-3 text-sm leading-relaxed text-ink">Every Sarva tool runs inside your browser. Your files are never sent to a server.</p>
+      <p class="m-0 mt-2 text-[13px] leading-relaxed text-muted">No account. The few things Sarva remembers, like your theme and favourites, stay in this browser until you erase them.</p>
+      <a href={href('/privacy/')} class="mt-3 inline-block text-sm font-semibold text-accent-strong">See what is stored →</a>
+    </div>
+  )}
+
+  <SearchPalette client:idle base={base} />
+
+  <script is:inline>
+    // Places each popover just under the button that opened it.
+    document.querySelectorAll('[popovertarget]').forEach(function (btn) {
+      var pop = document.getElementById(btn.getAttribute('popovertarget'));
+      if (!pop) return;
+      pop.addEventListener('beforetoggle', function (e) {
+        if (e.newState !== 'open') return;
+        var r = btn.getBoundingClientRect();
+        pop.style.position = 'fixed';
+        pop.style.top = r.bottom + 8 + 'px';
+        var w = Math.min(pop.offsetWidth || 340, window.innerWidth - 24);
+        var left = btn.dataset.align === 'start' ? r.left : r.right - w;
+        pop.style.left = Math.max(12, Math.min(left, window.innerWidth - w - 12)) + 'px';
+      });
+    });
+    // Sidebar: open and close a category's tool list.
+    document.querySelectorAll('[data-expand]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var list = document.getElementById(b.getAttribute('data-expand'));
+        if (!list) return;
+        var open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open));
+        list.hidden = !open;
+      });
+    });
+    // Remember the tools opened lately (this browser only) for the Recent page.
+    (function () {
+      var star = document.querySelector('[data-fav]');
+      if (!star) return;
+      var slug = star.getAttribute('data-fav');
+      try {
+        var list = JSON.parse(localStorage.getItem('sarva-recent') || '[]').filter(function (s) { return s !== slug; });
+        list.unshift(slug);
+        localStorage.setItem('sarva-recent', JSON.stringify(list.slice(0, 24)));
+      } catch (e) {}
+    })();
+    // Favourite star on tool pages.
+    (function () {
+      var star = document.querySelector('[data-fav]');
+      if (!star) return;
+      var slug = star.getAttribute('data-fav');
+      function read() { try { return JSON.parse(localStorage.getItem('sarva-favourites') || '[]'); } catch (e) { return []; } }
+      function show() {
+        var on = read().indexOf(slug) >= 0;
+        star.setAttribute('aria-pressed', String(on));
+        star.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites');
+      }
+      show();
+      star.addEventListener('click', function () {
+        var list = read(), i = list.indexOf(slug);
+        if (i >= 0) list.splice(i, 1); else list.unshift(slug);
+        try { localStorage.setItem('sarva-favourites', JSON.stringify(list)); } catch (e) {}
+        show();
+      });
+    })();
+  </script>
+  <script is:inline>
+    (function () {
+      var buttons = document.querySelectorAll('[data-theme-set]');
+      function show(t) {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === t)); });
+      }
+      show(document.documentElement.dataset.theme);
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-theme-set');
+          document.documentElement.dataset.theme = t;
+          try { localStorage.setItem('sarva-theme', t); } catch (e) {}
+          show(t);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+---
+import { categories, type Tool } from '../../data/registry.ts';
+import { categoryIcons } from '../../data/icons.ts';
+import { hueStyle, short, shortName, type SectionPlan } from '../../data/look.ts';
+import { categoryHref, toolHref } from '../../lib/paths.ts';
+import FeatureCard from './FeatureCard.astro';
+import MiniCard from './MiniCard.astro';
+
+interface Props { plan: SectionPlan; n: number }
+const { plan, n } = Astro.props;
+const cat = categories.find((c) => c.id === plan.id)!;
+const built = cat.tools.filter((t) => t.ready);
+const feat = plan.featured.map((s) => built.find((t) => t.slug === s)).filter((t): t is Tool => !!t);
+const rest = built.filter((t) => !feat.includes(t));
+const num = String(n).padStart(2, '0');
+const label = shortName(cat.id, cat.name);
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+---
+<section style={hueStyle(cat.id)} aria-labelledby={`sec-${cat.id}`} class="flex flex-col gap-6" data-section={cat.id}>
+  {plan.layout === 'privacy' ? (
+    <div class="grid overflow-hidden rounded-3xl border border-line-strong lg:grid-cols-[1.15fr_1fr]">
+      <div class="flex flex-col justify-center gap-5 bg-[#ece7dc] p-8 text-[#1c1a16] sm:p-12">
+        <p class="m-0 flex items-center gap-2 text-sm font-medium"><span class="cat-tile num rounded px-1.5 py-0.5 text-xs font-bold">{num}</span>Security & privacy</p>
+        <h2 id={`sec-${cat.id}`} class="h-hero m-0 text-[48px] sm:text-[68px]">Your files <span class="mark">stay yours.</span></h2>
+        <p class="m-0 max-w-[460px] text-lg">Nothing is uploaded. Every tool on Sarva does its work inside your browser, and closing the tab leaves nothing behind.</p>
+      </div>
+      <div class="flex flex-col gap-1 bg-surface p-6 sm:p-8">
+        <p class="m-0 mb-2 text-sm font-medium text-muted">Security tools · {cat.tools.length}</p>
+        {[...feat, ...rest].slice(0, 6).map((t) => (
+          <a href={toolHref(t.slug)} class="group flex items-center gap-3 rounded-xl px-2 py-2.5 text-ink no-underline hover:bg-surface2">
+            <span class="cat-tile flex h-10 w-10 flex-none items-center justify-center rounded-lg" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={t.ready?.icon ?? categoryIcons[cat.id]}/></svg></span>
+            <span class="flex min-w-0 flex-1 flex-col"><span class="text-[16px] font-semibold">{t.name}</span><span class="text-[13px] text-muted">{short(t)}</span></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-none transition-transform group-hover:translate-x-1"><path d={arrow}/></svg>
+          </a>
+        ))}
+        <a href={categoryHref(cat.id)} class="mt-2 px-2 text-sm font-semibold text-ink no-underline hover:underline">All {cat.tools.length} →</a>
+      </div>
+    </div>
+  ) : (
+    <>
+      {plan.layout !== 'side' && plan.layout !== 'panel' && (
+        <header class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <p class="m-0 flex items-center gap-2 text-sm font-medium text-muted"><span class="cat-tile num rounded px-1.5 py-0.5 text-xs font-bold">{num}</span>{label}</p>
+            <h2 id={`sec-${cat.id}`} class="h-hero m-0 text-[44px] sm:text-[64px]">{plan.title}</h2>
+            <p class="m-0 text-lg text-ink2">{cat.blurb}</p>
+          </div>
+          <a href={categoryHref(cat.id)} class="flex items-end gap-3 text-ink no-underline" aria-label={`All ${cat.tools.length} ${cat.name} tools`}>
+            <span class="flex flex-col items-end"><span class="h-hero num text-[52px] sm:text-[64px]">{cat.tools.length}</span><span class="text-sm text-muted">tools</span></span>
+            <span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-line-strong bg-surface hover:bg-surface2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}/></svg></span>
+          </a>
+        </header>
+      )}
+
+      {plan.layout === 'panel' && (
+        <div class="cat-panel relative flex flex-col gap-7 overflow-hidden rounded-3xl p-6 sm:p-10">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" class="pointer-events-none absolute -bottom-16 -right-10 h-80 w-80 opacity-[0.12]"><path d={categoryIcons[cat.id]}/></svg>
+          <header class="relative flex flex-wrap items-end justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <p class="m-0 flex items-center gap-2 text-sm font-medium"><span class="num rounded bg-[#fbfaf7] px-1.5 py-0.5 text-xs font-bold">{num}</span>{label}</p>
+              <h2 id={`sec-${cat.id}`} class="h-hero m-0 text-[48px] sm:text-[72px]">{plan.title}</h2>
+              <p class="m-0 text-lg">{cat.blurb}</p>
+            </div>
+            <a href={categoryHref(cat.id)} class="flex items-end gap-3 text-inherit no-underline" aria-label={`All ${cat.tools.length} ${cat.name} tools`}>
+              <span class="flex flex-col items-end"><span class="h-hero num text-[64px]">{cat.tools.length}</span><span class="text-sm">tools</span></span>
+              <span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#fbfaf7] text-[#1c1a16]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}/></svg></span>
+            </a>
+          </header>
+          <div class="relative grid gap-5 lg:grid-cols-3">{feat.map((t) => <FeatureCard tool={t} />)}</div>
+        </div>
+      )}
+      {plan.layout === 'panel' && <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">{rest.slice(0, 8).map((t) => <MiniCard tool={t} />)}</div>}
+
+      {plan.layout === 'row' && (
+        <>
+          <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr_1fr]">{feat.map((t, i) => <FeatureCard tool={t} big={i === 0} />)}</div>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">{rest.slice(0, 4).map((t) => <MiniCard tool={t} />)}</div>
+        </>
+      )}
+
+      {plan.layout === 'pair' && (
+        <div class="grid gap-5 lg:grid-cols-[1fr_1fr_0.95fr]">
+          {feat.map((t) => <FeatureCard tool={t} />)}
+          <div class="card flex flex-col gap-1 p-5">
+            <p class="m-0 mb-1 text-sm font-medium text-muted">Also in {label}</p>
+            {rest.slice(0, 6).map((t) => (
+              <a href={toolHref(t.slug)} class="group flex items-center gap-3 rounded-lg px-1.5 py-2 text-ink no-underline hover:bg-surface2">
+                <span class="cat-tile flex h-9 w-9 flex-none items-center justify-center rounded-lg" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={t.ready?.icon ?? categoryIcons[cat.id]}/></svg></span>
+                <span class="flex min-w-0 flex-1 flex-col"><span class="text-[15px] font-semibold">{t.name}</span><span class="text-[13px] leading-snug text-muted">{short(t)}</span></span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-none transition-transform group-hover:translate-x-1"><path d={arrow}/></svg>
+              </a>
+            ))}
+            <a href={categoryHref(cat.id)} class="mt-auto px-1.5 pt-2 text-sm font-semibold text-ink no-underline hover:underline">All {cat.tools.length} →</a>
+          </div>
+        </div>
+      )}
+
+      {plan.layout === 'side' && (
+        <div class="grid items-start gap-6 xl:grid-cols-[400px_1fr]">
+          <div class="flex flex-col gap-5">
+            <div class="flex flex-col gap-2">
+              <p class="m-0 flex items-center gap-2 text-sm font-medium text-muted"><span class="cat-tile num rounded px-1.5 py-0.5 text-xs font-bold">{num}</span>{label}</p>
+              <h2 id={`sec-${cat.id}`} class="h-hero m-0 text-[48px] sm:text-[64px]">{plan.title}</h2>
+              <p class="m-0 text-lg text-ink2">{cat.blurb}</p>
+            </div>
+            <a href={categoryHref(cat.id)} class="flex items-end gap-3 self-start text-ink no-underline" aria-label={`All ${cat.tools.length} ${cat.name} tools`}>
+              <span class="flex flex-col"><span class="h-hero num text-[60px]">{cat.tools.length}</span><span class="text-sm text-muted">tools</span></span>
+              <span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-line-strong bg-surface hover:bg-surface2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}/></svg></span>
+            </a>
+            {feat.map((t) => <FeatureCard tool={t} />)}
+          </div>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
+            {rest.slice(0, 14).map((t) => <MiniCard tool={t} />)}
+            <a href={categoryHref(cat.id)} class="card hatch lift flex items-center justify-between gap-3 p-5 text-ink no-underline">
+              <span class="h-display text-[18px] font-bold">All {cat.tools.length} {label.toLowerCase()} tools</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}/></svg>
+            </a>
+          </div>
+        </div>
+      )}
+
+      {plan.layout === 'tiles' && (
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+          {rest.slice(0, 5).map((t) => <MiniCard tool={t} tile />)}
+          <a href={categoryHref(cat.id)} class="card hatch lift flex min-h-[170px] items-center justify-between gap-3 p-6 text-ink no-underline">
+            <span class="h-display text-[22px] font-bold">All {cat.tools.length} {label.toLowerCase()} tools</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}/></svg>
+          </a>
+        </div>
+      )}
+    </>
+  )}
+</section>

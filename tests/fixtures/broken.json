@@ -1,0 +1,8 @@
+{
+  // settings exported by hand
+  name: 'Sarva',
+  "version": 2,
+  "tags": ["pdf", "csv",],
+  "debug": True,
+  "version": 3,
+}

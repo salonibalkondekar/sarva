@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import CategoryHero from '../../components/CategoryHero.astro';
+import { categories, readyTools } from '../../data/registry.ts';
+import { categoryIcons } from '../../data/icons.ts';
+import { hueStyle } from '../../data/look.ts';
+import { categoryHref, toolHref } from '../../lib/paths.ts';
+---
+<Base title="All tools · Sarva" description={`Every Sarva tool, ${readyTools.length} in all, by category.`} active="all" crumbs={[{ name: 'All tools' }]}>
+  <CategoryHero id="all" title="All tools" blurb="Every Sarva tool on one page, by category. Press ⌘K to search them instead." count={readyTools.length} label="Everything" />
+  <div class="columns-1 gap-4 sm:columns-2 xl:columns-3">
+    {categories.map((c) => (
+      <section style={hueStyle(c.id)} class="card mb-4 break-inside-avoid p-4">
+        <a href={categoryHref(c.id)} class="mb-2 flex items-center gap-3 text-ink no-underline">
+          <span class="cat-tile flex h-8 w-8 items-center justify-center rounded-lg" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={categoryIcons[c.id]}/></svg>
+          </span>
+          <h2 class="h-display m-0 flex-1 text-lg font-bold">{c.name}</h2>
+          <span class="text-[13px] tabular-nums text-muted">{c.tools.length}</span>
+        </a>
+        <ul class="m-0 flex list-none flex-col p-0">
+          {c.tools.filter((t) => t.ready).map((t) => (
+            <li><a href={toolHref(t.slug)} class="block rounded-md px-2 py-1 text-[14px] text-ink2 no-underline hover:bg-surface2 hover:text-ink">{t.name}</a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>

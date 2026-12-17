@@ -1,0 +1,170 @@
+import { readFileSync } from 'node:fs';
+import { start, openTool, check, finish } from './lib.mjs';
+
+const { browser, ctx, page, errors } = await start();
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+const eq = (a, b, label) => check(a === b, label, a === b ? '' : `got ${JSON.stringify(a)} want ${JSON.stringify(b)}`);
+const pick = (g, label) => page.getByRole('group', { name: g, exact: true }).getByText(label, { exact: true }).click();
+const settle = (ms = 250) => page.waitForTimeout(ms);
+const clip = () => page.evaluate(() => navigator.clipboard.readText());
+const row = (id) => page.locator(`[data-row="${id}"] [data-v]`).innerText();
+const topBtn = (name) => page.locator('#tool-actions').getByRole('button', { name, exact: true });
+
+// ---- Subnet calculator
+await openTool(page, 'subnet-calculator', 'main input');
+const addr = page.getByLabel('Address and prefix');
+eq(await page.locator('[data-cidr]').innerText(), '192.168.10.64/26', 'host bits cleared');
+eq(await row('broadcast'), '192.168.10.127', 'broadcast');
+eq(await row('hosts'), '192.168.10.65 – 192.168.10.126', 'usable range');
+eq(await row('wildcard'), '0.0.0.63', 'wildcard');
+eq(await row('kind'), 'Private (RFC 1918)', 'private');
+await addr.fill('172.16.33.9 255.255.240.0');
+await settle();
+eq(await page.locator('[data-cidr]').innerText(), '172.16.32.0/20', 'mask form read');
+eq(await page.locator('[data-count]').innerText(), '4,094 usable addresses of 4,096', 'host count');
+await page.getByRole('button', { name: 'Next →' }).click();
+await settle();
+eq(await page.locator('[data-cidr]').innerText(), '172.16.48.0/20', 'next subnet');
+await addr.fill('10.0.0.6/31');
+await settle();
+eq(await row('hosts'), '10.0.0.6 – 10.0.0.7', '/31 has two usable (RFC 3021)');
+await addr.fill('100.70.1.1/10');
+await settle();
+eq(await row('kind'), 'Carrier-grade NAT', 'CGNAT spotted');
+await addr.fill('10.0.0.1/33');
+await settle();
+check((await page.getByRole('alert').innerText()).includes('0 to 32'), 'bad prefix explained');
+await addr.fill('8.8.8.8');
+await settle();
+eq(await page.locator('[data-cidr]').innerText(), '8.8.8.0/24', 'bare address taken as /24');
+await topBtn('Copy CIDR').click();
+eq(await clip(), '8.8.8.0/24', 'copy CIDR');
+
+// ---- Subnet splitter
+await openTool(page, 'subnet-splitter', 'main input');
+const net = page.getByLabel('Network to split');
+const cells = () => page.locator('[data-schedule] tbody tr').evaluateAll((rs) => rs.map((r) => [...r.children].map((c) => c.textContent)));
+let t = await cells();
+eq(t.map((r) => r[1]).join(' '), '10.20.0.0/24 10.20.1.0/24 10.20.2.0/24 10.20.3.0/24', 'four equal parts');
+eq(t[3][3], '10.20.3.255', 'broadcast column');
+await pick('Choose by', 'Prefix');
+await page.getByLabel('New prefix').fill('26');
+await settle();
+t = await cells();
+eq(t.length, 16, '/22 into /26s gives 16');
+await net.fill('2001:db8::/32');
+await page.getByLabel('New prefix').fill('48');
+await settle();
+check((await page.locator('[data-schedule] h2').innerText()).includes('First 1024 of 65,536'), 'big IPv6 split capped');
+eq((await cells())[1][1], '2001:db8:1::/48', 'IPv6 parts');
+await net.fill('10.20.0.0/22');
+await pick('Split', 'By size needed');
+await settle();
+t = await cells();
+eq(t.map((r) => `${r[0]}=${r[2]}`).join(' '), 'Office=10.20.0.0/25 Warehouse=10.20.0.128/26 Guests=10.20.0.192/27 Cameras=10.20.0.224/28 Link=10.20.0.240/31', 'VLSM biggest first');
+check((await page.locator('[data-free]').innerText()).includes('10.20.2.0/23'), 'free space listed');
+await page.getByLabel('Subnets needed').fill('Big 2000');
+await settle();
+check((await page.locator('[data-nofit]').innerText()).includes('Big'), 'too big says so');
+await page.getByLabel('Subnets needed').fill('no number here');
+await settle();
+check((await page.getByRole('alert').first().innerText()).includes('Line 1'), 'bad line explained');
+
+// ---- Range to CIDR
+await openTool(page, 'ip-range-to-cidr', 'main textarea');
+const ranges = page.getByLabel('Ranges');
+const blocks = (i) => page.locator(`[data-range="${i}"] [data-cidr]`).allInnerTexts();
+eq((await blocks(0)).join(' '), '192.168.1.10/31 192.168.1.12/30 192.168.1.16/28 192.168.1.32/27 192.168.1.64/27 192.168.1.96/30 192.168.1.100/32', 'range split into blocks');
+await ranges.fill('10.0.0.5-20\n2001:db8::1 - 2001:db8::ff\nbanana');
+await settle();
+eq((await blocks(0)).join(' '), '10.0.0.5/32 10.0.0.6/31 10.0.0.8/29 10.0.0.16/30 10.0.0.20/32', 'short form a.b.c.d-e');
+eq((await blocks(1)).length, 8, 'IPv6 range');
+check((await page.locator('[data-range="2"]').innerText()).includes('isn’t'), 'bad line explained per line');
+await ranges.fill('10.0.0.0/25\n10.0.0.128/25\n10.0.1.0/24\n10.0.0.64/26\n192.168.0.1');
+await pick('Show', 'Merged');
+await settle();
+eq((await page.locator('[data-merged] [data-cidr]').allInnerTexts()).join(' '), '10.0.0.0/23 192.168.0.1/32', 'overlaps and neighbours merged');
+await topBtn('Copy CIDRs').click();
+eq(await clip(), '10.0.0.0/23\n192.168.0.1/32', 'copy list');
+
+// ---- IPv6 calculator
+await openTool(page, 'ipv6-calculator', 'main input');
+const v6 = page.getByLabel('IPv6 address and prefix');
+eq(await page.locator('[data-cidr]').innerText(), '2001:db8:abcd::/56', 'network');
+eq(await row('full'), '2001:0db8:abcd:0012:0000:8a2e:0370:7334', 'expanded');
+eq(await row('last'), '2001:db8:abcd:ff:ffff:ffff:ffff:ffff', 'last address');
+check((await page.locator('[data-count]').innerText()).includes('256 /64 subnets'), '/64 count');
+eq(await row('reverse'), '0.0.d.c.b.a.8.b.d.0.1.0.0.2.ip6.arpa', 'reverse zone');
+await v6.fill('FE80:0000:0000:0000:0000:0000:0000:0001%en0/64');
+await settle();
+eq(await row('short'), 'fe80::1', 'zone dropped, written short');
+eq(await row('kind'), 'Link-local', 'link-local');
+await page.getByLabel('Address from a MAC (EUI-64)').fill('00-1A-2B-3C-4D-5E');
+await settle();
+eq(await page.locator('[data-eui]').innerText(), 'fe80::21a:2bff:fe3c:4d5e', 'EUI-64 from MAC');
+await v6.fill('2001:db8::1::2');
+await settle();
+check((await page.getByRole('alert').innerText()).includes('only once'), 'double :: refused');
+await v6.fill('10.0.0.1/24');
+await settle();
+check((await page.getByRole('alert').innerText()).includes('IPv4'), 'IPv4 pointed elsewhere');
+
+// ---- IP address converter
+await openTool(page, 'ip-address-converter', 'main input');
+const ip = page.getByLabel('IP address');
+eq(await row('int'), '3232235786', 'to a number');
+eq(await row('mapped'), '::ffff:192.168.1.10', 'IPv4-mapped');
+eq(await row('6to4'), '2002:c0a8:10a::/48', '6to4 prefix');
+eq(await row('ptr'), '10.1.168.192.in-addr.arpa', 'reverse DNS');
+for (const [input, want] of [['3232235786', '192.168.1.10'], ['0xC0A8010A', '192.168.1.10'], ['11000000.10101000.00000001.00001010', '192.168.1.10'], ['0300.0250.01.012', '192.168.1.10'], ['[::ffff:c0a8:10a]', '::ffff:c0a8:10a']]) {
+  await ip.fill(input);
+  await settle(150);
+  eq(await page.locator('[data-addr]').innerText(), want, `reads ${input}`);
+}
+eq(await row('v4'), '192.168.1.10', 'IPv4 inside a mapped address');
+await ip.fill('2001:db8::1');
+await settle();
+eq(await row('full'), '2001:0db8:0000:0000:0000:0000:0000:0001', 'IPv6 expanded');
+eq(await row('int'), '42540766411282592856903984951653826561', 'IPv6 as a number');
+await ip.fill('300.1.1.1');
+await settle();
+check((await page.getByRole('alert').innerText()).includes('255'), 'out of range explained');
+
+// ---- chmod
+await openTool(page, 'chmod-calculator', 'main input');
+const mode = page.getByLabel('Mode', { exact: true });
+eq(await page.locator('[data-octal]').innerText(), '755', 'starts at 755');
+await page.getByLabel('Group write').check();
+await settle();
+eq(await page.locator('[data-octal]').innerText(), '775', 'tick changes the number');
+eq(await page.locator('[data-symbolic]').innerText(), 'rwxrwxr-x', 'and the letters');
+await mode.fill('-rwsr-x--T');
+await settle();
+eq(await page.locator('[data-octal]').innerText(), '5750', 'ls -l string with s and T read');
+check(await page.getByLabel('Set user ID').isChecked(), 'setuid ticked');
+await mode.fill('640');
+await settle();
+eq(await row('symbolic-cmd'), 'chmod u=rw,g=r,o= deploy.sh', 'letter command');
+await page.getByLabel('File or folder').fill('my file.txt');
+await page.getByText('Whole folder (-R)').click();
+await settle();
+eq(await row('octal-cmd'), "chmod -R 640 'my file.txt'", 'name with a space quoted, -R');
+await page.getByLabel('Try a change').fill('u+x,o+r');
+await settle();
+check((await page.locator('[data-changed]').innerText()).includes('744'), 'symbolic change previewed');
+await page.getByRole('button', { name: 'Use this' }).click();
+eq(await page.locator('[data-octal]').innerText(), '744', 'change applied');
+await page.getByRole('group', { name: 'Common' }).getByText('777', { exact: true }).click();
+await settle();
+check((await page.locator('[data-words]').innerText()).includes('Anyone on the machine can change'), 'world-writable warned');
+await mode.fill('99');
+await settle();
+check((await page.getByRole('alert').innerText()).includes('755'), 'bad mode explained');
+await topBtn('Copy command').click();
+eq(await clip(), "chmod -R 777 'my file.txt'", 'copy command');
+await pick('Work out', 'umask');
+await page.getByRole('textbox', { name: 'umask' }).fill('027');
+await settle();
+check((await row('file')).startsWith('640') && (await row('dir')).startsWith('750'), 'umask 027 gives 640 / 750');
+
+await finish(browser, errors, 'dev-net');

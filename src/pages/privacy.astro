@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PrivacyTools from '../components/PrivacyTools.tsx';
+
+const row = 'grid gap-3 border-t border-line py-8 md:grid-cols-[240px_1fr] md:gap-10';
+const h = 'h-display m-0 text-lg font-semibold';
+const p = 'm-0 text-[15px] leading-relaxed text-ink2';
+---
+<Base title="Privacy · Sarva" description="How Sarva handles your files: everything runs in your browser and nothing is uploaded." active="privacy" crumbs={[{ name: 'Privacy' }]}>
+  <section class="card flex flex-col gap-4 p-8">
+    <p class="m-0 flex items-center gap-2 text-[13px] font-semibold text-accent-strong">
+      <span class="h-2 w-2 rounded-full bg-accent-strong" aria-hidden="true"></span>
+      Privacy
+    </p>
+    <h1 class="h-display m-0 text-4xl font-bold leading-tight tracking-tight">Your files never leave this device.</h1>
+    <p class="m-0 max-w-[680px] text-lg leading-relaxed text-ink2">
+      Every Sarva tool runs inside your browser. Files are not uploaded, there is no account, and the little Sarva remembers stays in this browser. You can erase it with one button below.
+    </p>
+  </section>
+
+  <div class="flex flex-col">
+    <section class={row}>
+      <h2 class={h}>What happens to a file</h2>
+      <div class="flex flex-col gap-3">
+        <p class={p}>When you choose or drop a file, your browser lets this page read that one file. The tool reads it into memory and works on it with code that runs on your device. Heavy work runs in a background thread in the same tab, so the page stays responsive.</p>
+        <p class={p}>The result is made on your device too, and saved with your browser's normal download.</p>
+      </div>
+    </section>
+
+    <section class={row}>
+      <h2 class={h}>What the internet is used for</h2>
+      <div class="flex flex-col gap-3">
+        <p class={p}>Only to load Sarva itself: its pages, code, styles and fonts, all from the same server as this page. There are no trackers, no ads and no third-party scripts.</p>
+        <p class={p}>Some future tools need large engines (for example to turn Word files into PDF). Those engines will download from Sarva's own storage the first time you use that tool, and Sarva will tell you before it does. Your files still stay on your device.</p>
+      </div>
+    </section>
+
+    <section class={row}>
+      <h2 class={h}>What is stored on this device</h2>
+      <div class="flex flex-col gap-3">
+        <p class={p}>In this browser only:</p>
+        <ul class="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-ink2">
+          <li>Your Day or Night choice.</li>
+          <li>The tools you mark with the star (favourites).</li>
+          <li>The last 24 tools you opened, for the Recent page.</li>
+          <li>Your signatures, only if you tick “Remember on this device” in Sign PDF.</li>
+          <li>Files you drop on the home page, for the few seconds it takes to open the tool. They are deleted as soon as the tool picks them up.</li>
+        </ul>
+        <p class={p}>Clearing site data in your browser, or the button below, removes all of it.</p>
+        <PrivacyTools client:load part="storage" />
+      </div>
+    </section>
+
+    <section class={row}>
+      <h2 class={h}>Offline</h2>
+      <p class={p}>Not yet. Once the page has loaded, the tools already work without internet, but opening Sarva with no connection is planned for a later version.</p>
+    </section>
+
+    <section class={row}>
+      <h2 class={h}>What this browser supports</h2>
+      <div class="flex flex-col gap-3">
+        <p class={p}>Some tools depend on features of your browser. This list is checked live, on this device.</p>
+        <PrivacyTools client:load part="capabilities" />
+      </div>
+    </section>
+  </div>
+</Base>

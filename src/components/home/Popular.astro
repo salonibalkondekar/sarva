@@ -1,0 +1,30 @@
+---
+import { categories } from '../../data/registry.ts';
+import { categoryIcons } from '../../data/icons.ts';
+import { hueStyle, popular, shortName } from '../../data/look.ts';
+import { toolHref } from '../../lib/paths.ts';
+const catName = (id: string) => { const c = categories.find((x) => x.id === id); return c ? shortName(c.id, c.name) : id; };
+---
+<section data-popular aria-labelledby="popular" class="grid items-start gap-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-12">
+  <div class="flex flex-col gap-3 lg:sticky lg:top-20">
+    <span class="text-[15px] font-semibold text-muted">Top {popular.length}</span>
+    <h2 id="popular" class="h-hero m-0 text-[44px] sm:text-[56px]">Popular tools</h2>
+    <p class="m-0 text-[17px] leading-relaxed text-ink2">Our pick of the {popular.length} tools that handle most everyday jobs: PDFs, photos, video and paperwork.</p>
+  </div>
+  <ol class="card m-0 grid list-none grid-cols-1 gap-x-8 px-3 py-2 sm:grid-cols-2 sm:px-5">
+    {popular.map((t, i) => (
+      <li style={hueStyle(t.category)} class="border-b border-line [&:nth-last-child(-n+1)]:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
+        <a href={toolHref(t.slug)} class="group flex items-center gap-4 rounded-lg px-2 py-3.5 text-ink no-underline hover:bg-surface2">
+          <span class="num w-8 flex-none font-mono text-[22px] font-semibold text-muted group-hover:text-ink" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="cat-tile flex h-11 w-11 flex-none items-center justify-center rounded-xl border cat-edge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={t.ready?.icon ?? categoryIcons[t.category]}/></svg>
+          </span>
+          <span class="flex min-w-0 flex-col">
+            <span class="text-[17px] font-bold leading-snug">{t.name}</span>
+            <span class="text-[14px] text-muted">{catName(t.category)}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>

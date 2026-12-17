@@ -1,0 +1,41 @@
+{
+  "store": "Sarva Books",
+  "updated": "2026-11-30T10:00:00Z",
+  "owner": {
+    "name": "Asha",
+    "email": "asha@example.com"
+  },
+  "orders": [
+    {
+      "id": 101,
+      "customer": "Ravi",
+      "total": 12.5,
+      "paid": true,
+      "items": [
+        "tea",
+        "cups"
+      ],
+      "placed": "2026-11-01"
+    },
+    {
+      "id": 102,
+      "customer": "Meera",
+      "total": 40,
+      "paid": false,
+      "items": [
+        "coffee"
+      ],
+      "placed": "2026-11-03"
+    },
+    {
+      "id": 103,
+      "customer": "Lena",
+      "total": 7.25,
+      "paid": true,
+      "items": [],
+      "placed": "2026-11-09"
+    }
+  ],
+  "big": 12345678901234567890,
+  "ratio": 1.0
+}

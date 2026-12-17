@@ -1,0 +1,176 @@
+---
+// Small drawings for featured tools. Each is the "front" sheet of a folder that opens on hover.
+interface Props { slug: string }
+const { slug } = Astro.props;
+const card = 'rounded-lg border border-line-strong bg-surface text-ink shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]';
+const chip = 'cat-tile rounded px-1.5 py-0.5 num text-[11px] font-bold';
+const line = (w: string) => `block h-1.5 rounded-full bg-line-strong ${w}`;
+---
+<div class="front" aria-hidden="true">
+  {slug === 'pdf-editor' && (
+    <div class:list={[card, 'flex w-44 flex-col gap-2 p-3']}>
+      <span class="num text-[10px] font-bold text-muted">contract.pdf</span>
+      <span class={line('w-full')}></span><span class={line('w-4/5')}></span><span class={line('w-3/5')}></span>
+      <span class="cat-tile mt-1 self-start rounded px-1.5 py-0.5 text-[11px] font-bold">+ Text</span>
+      <svg viewBox="0 0 120 30" class="h-7 w-28 text-ink"><path d="M4 22c10-16 16-16 18 0s10-18 16-4 8 8 14-2 12 10 20 4 14-8 22-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </div>
+  )}
+  {slug === 'merge-pdf' && (
+    <div class="flex items-center gap-2">
+      <div class:list={[card, 'num flex h-24 w-16 items-start justify-center p-2 text-xs font-bold']}>A</div>
+      <span class="text-xl font-bold text-ink">+</span>
+      <div class:list={[card, 'num flex h-24 w-16 items-start justify-center p-2 text-xs font-bold']}>B</div>
+      <span class="text-xl font-bold text-ink">→</span>
+      <div class:list={[card, 'num flex h-24 w-16 flex-col gap-1 p-2 text-xs font-bold']}><span class="cat-tile rounded px-1">A</span><span class="cat-tile rounded px-1">B</span></div>
+    </div>
+  )}
+  {slug === 'compress-pdf' && (
+    <div class="flex flex-col items-center gap-1.5">
+      <span class:list={[card, 'num px-3 py-1.5 text-sm font-bold line-through decoration-2']}>18.6 MB</span>
+      <span class="text-lg font-bold text-ink">↓</span>
+      <span class="cat-tile num rounded-lg px-4 py-2 text-2xl font-bold shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]">2.4 MB</span>
+    </div>
+  )}
+  {slug === 'image-converter' && (
+    <div class:list={[card, 'w-48 overflow-hidden']}>
+      <div class="cat-tile relative h-24">
+        <span class="absolute left-5 top-4 h-7 w-7 rounded-full bg-[#f2c46b]"></span>
+        <svg viewBox="0 0 160 70" preserveAspectRatio="none" class="absolute inset-x-0 bottom-0 h-16 w-full"><path d="M0 70L45 22l30 30 25-20 60 38z" fill="currentColor" opacity="0.75"/></svg>
+      </div>
+      <div class="flex items-center justify-center gap-1.5 p-2 num text-[11px] font-bold"><span class="rounded border border-line-strong px-1.5">HEIC</span>→<span class={chip}>JPG</span><span class={chip}>WEBP</span></div>
+    </div>
+  )}
+  {slug === 'image-compressor' && (
+    <div class:list={[card, 'relative h-28 w-48 overflow-hidden']}>
+      <div class="cat-tile absolute inset-0"><svg viewBox="0 0 160 90" preserveAspectRatio="none" class="h-full w-full"><path d="M0 90L50 30l30 32 28-22 52 50z" fill="currentColor" opacity="0.7"/></svg></div>
+      <div class="absolute inset-y-0 right-0 w-1/2 bg-surface/30 backdrop-blur-[1.5px]"></div>
+      <span class="absolute inset-y-0 left-1/2 w-0.5 bg-surface"></span>
+      <span class="absolute left-1/2 top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-[11px] font-bold">↔</span>
+      <span class="num absolute bottom-1.5 left-2 rounded bg-surface px-1 text-[10px] font-bold">4.1 MB</span>
+      <span class="num absolute bottom-1.5 right-2 rounded bg-surface px-1 text-[10px] font-bold">610 KB</span>
+    </div>
+  )}
+  {slug === 'photo-editor' && (
+    <div class="flex items-center gap-3">
+      <div class:list={[card, 'cat-tile h-28 w-24 overflow-hidden']}><svg viewBox="0 0 80 100" class="h-full w-full"><circle cx="40" cy="36" r="16" fill="currentColor" opacity="0.6"/><path d="M8 100c4-26 18-36 32-36s28 10 32 36z" fill="currentColor" opacity="0.6"/></svg></div>
+      <div class="flex w-24 flex-col gap-3">
+        {[70, 35, 55].map((v) => <span class="relative block h-1.5 rounded-full bg-line-strong"><span class="cat-tile absolute -top-1 h-3.5 w-3.5 rounded-full border-2 border-surface" style={`left:${v}%`}></span></span>)}
+      </div>
+    </div>
+  )}
+  {slug === 'csv-studio' && (
+    <div class:list={[card, 'num overflow-hidden text-[11px]']}>
+      <div class="cat-tile grid grid-cols-[28px_64px_56px_40px] gap-x-1 px-2 py-1 font-bold"><span>#</span><span>city</span><span>sales</span><span>ok</span></div>
+      {[['1', 'Pune', '4,120', '✓'], ['2', 'Delhi', '3,875', '✓'], ['3', 'Goa', '—', '!']].map((r) => (
+        <div class="grid grid-cols-[28px_64px_56px_40px] gap-x-1 border-t border-line px-2 py-1">{r.map((c) => <span>{c}</span>)}</div>
+      ))}
+    </div>
+  )}
+  {slug === 'json-formatter' && (
+    <div class="flex items-center gap-2">
+      <div class:list={[card, 'num w-24 p-2 text-[10px] leading-tight text-muted [overflow-wrap:anywhere]']}>{'{"name":"Sarva","tools":577,"local":true}'}</div>
+      <span class="font-bold">→</span>
+      <div class:list={[card, 'num p-2 text-[11px] leading-snug']}>{'{'}<br />&nbsp;&nbsp;<span class="cat-tile rounded px-0.5">"name"</span>: "Sarva",<br />&nbsp;&nbsp;"tools": 577,<br />&nbsp;&nbsp;"local": true<br />{'}'}</div>
+    </div>
+  )}
+  {slug === 'base64-encoder' && (
+    <div class="flex flex-col items-center gap-2">
+      <span class:list={[card, 'num px-3 py-1.5 text-sm font-bold']}>नमस्ते Sarva</span>
+      <span class="font-bold">↓</span>
+      <span class="cat-tile num rounded-lg px-3 py-1.5 text-[12px] font-bold">4KSo4KSu4KS44KWN4KSk4KWHIFNhcnZh</span>
+    </div>
+  )}
+  {slug === 'word-counter' && (
+    <div class="flex flex-col items-center">
+      <span class="h-hero text-[54px] text-ink">2,431</span>
+      <span class="text-[13px] font-semibold text-ink2">words · 10 min read</span>
+    </div>
+  )}
+  {slug === 'markdown-editor' && (
+    <div class="flex items-center gap-2">
+      <div class:list={[card, 'num p-2.5 text-[11px] leading-relaxed']}># Notes<br />- **milk**<br />- _bread_</div>
+      <span class="font-bold">→</span>
+      <div class:list={[card, 'p-2.5 text-[11px] leading-relaxed']}><b class="text-[15px]">Notes</b><br />• <b>milk</b><br />• <i>bread</i></div>
+    </div>
+  )}
+  {slug === 'text-diff' && (
+    <div class:list={[card, 'num grid w-52 grid-cols-2 gap-px overflow-hidden bg-line text-[10.5px]']}>
+      <span class="bg-surface px-1.5 py-1">The quick fox</span><span class="bg-surface px-1.5 py-1">The quick fox</span>
+      <span class="bg-danger-soft px-1.5 py-1 text-danger">− jumped high</span><span class="cat-tile px-1.5 py-1">+ jumps higher</span>
+      <span class="bg-surface px-1.5 py-1">over the dog</span><span class="bg-surface px-1.5 py-1">over the dog</span>
+    </div>
+  )}
+  {slug === 'palette-generator' && (
+    <div class="flex overflow-hidden rounded-lg border border-line-strong shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]">
+      {['#1d3557', '#457b9d', '#a8dadc', '#f1faee', '#e63946'].map((c) => (
+        <span class="flex h-24 w-10 items-end justify-center pb-1.5" style={`background:${c}`}><span class="num rotate-180 text-[9px] font-bold [writing-mode:vertical-rl]" style={`color:${c === '#f1faee' || c === '#a8dadc' ? '#1d3557' : '#fff'}`}>{c}</span></span>
+      ))}
+    </div>
+  )}
+  {slug === 'gradient-generator' && (
+    <div class="flex w-52 flex-col gap-2">
+      <span class="block h-20 rounded-lg border border-line-strong shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]" style="background:linear-gradient(120deg,#ffb86b,#ff6b9a 50%,#7b6bff)"></span>
+      <span class="relative block h-2 rounded-full" style="background:linear-gradient(90deg,#ffb86b,#ff6b9a,#7b6bff)">
+        {[0, 50, 100].map((p) => <span class="absolute -top-1 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-surface bg-ink" style={`left:${p}%`}></span>)}
+      </span>
+    </div>
+  )}
+  {slug === 'video-converter' && (
+    <div class:list={[card, 'relative w-48 overflow-hidden']}>
+      <div class="flex justify-between bg-ink px-1.5 py-1">{Array.from({ length: 8 }, () => <span class="h-1.5 w-2.5 rounded-sm bg-surface/70"></span>)}</div>
+      <div class="cat-tile flex h-20 items-center justify-center"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink">▶</span></div>
+      <div class="flex justify-between bg-ink px-1.5 py-1">{Array.from({ length: 8 }, () => <span class="h-1.5 w-2.5 rounded-sm bg-surface/70"></span>)}</div>
+      <span class="num absolute right-2 top-5 rounded bg-surface px-1 text-[10px] font-bold">MOV → MP4</span>
+    </div>
+  )}
+  {slug === 'mp4-to-mp3' && (
+    <div class="cat-tile flex h-24 w-52 items-center justify-center gap-[3px] rounded-xl px-3 shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]">
+      {[10, 22, 34, 18, 44, 28, 52, 36, 20, 40, 56, 30, 16, 38, 24, 12, 30, 20].map((h) => <span class="w-[5px] rounded-full bg-current" style={`height:${h}px`}></span>)}
+    </div>
+  )}
+  {slug === 'unit-converter' && (
+    <div class="flex items-center gap-2.5">
+      <span class:list={[card, 'num px-3 py-2 text-lg font-bold']}>5 km</span>
+      <span class="text-xl font-bold">⇄</span>
+      <span class="cat-tile num rounded-lg px-3 py-2 text-lg font-bold">3.11 mi</span>
+    </div>
+  )}
+  {slug === 'invoice-generator' && (
+    <div class:list={[card, 'flex w-48 flex-col gap-1.5 p-3']}>
+      <div class="flex items-center justify-between"><b class="text-[12px] tracking-wider">INVOICE</b><span class="num text-[10px] text-muted">SV-0042</span></div>
+      <span class={line('w-full')}></span><span class={line('w-3/4')}></span><span class={line('w-5/6')}></span>
+      <span class="cat-tile num mt-1 self-end rounded px-2 py-0.5 text-[13px] font-bold">₹ 24,780</span>
+    </div>
+  )}
+  {slug === 'gst-invoice-generator' && (
+    <div class:list={[card, 'num flex w-48 flex-col gap-1 p-3 text-[11px]']}>
+      <span class="cat-tile self-start rounded px-1.5 text-[10px] font-bold">GSTIN 27AAPFU0939F1ZV</span>
+      <div class="mt-1 flex justify-between"><span>Taxable</span><span>₹ 10,000</span></div>
+      <div class="flex justify-between text-muted"><span>CGST 9%</span><span>₹ 900</span></div>
+      <div class="flex justify-between text-muted"><span>SGST 9%</span><span>₹ 900</span></div>
+      <div class="flex justify-between border-t border-line pt-1 font-bold"><span>Total</span><span>₹ 11,800</span></div>
+    </div>
+  )}
+  {slug === 'social-image-maker' && (
+    <div class:list={[card, 'w-44 overflow-hidden']}>
+      <div class="flex items-center gap-1.5 p-2"><span class="cat-tile h-5 w-5 rounded-full"></span><span class={line('w-16')}></span></div>
+      <div class="cat-tile flex h-24 items-center justify-center px-3 text-center"><b class="h-display text-[15px] leading-tight">Launch day is here!</b></div>
+      <div class="flex gap-2 p-2 text-[12px]">♡ <span>💬</span> <span>↗</span></div>
+    </div>
+  )}
+  {slug === 'caption-formatter' && (
+    <div class="flex w-48 flex-col gap-1.5">
+      <span class:list={[card, 'self-start rounded-2xl rounded-bl-sm px-3 py-1.5 text-[12px]']}>New post is up ✨</span>
+      <span class:list={[card, 'self-start rounded-2xl rounded-bl-sm px-3 py-1.5 text-[12px]']}>Link in bio</span>
+      <span class="cat-tile self-end rounded-2xl rounded-br-sm px-3 py-1.5 text-[12px] font-semibold">#design #local</span>
+    </div>
+  )}
+  {slug === 'youtube-thumbnail-image' && (
+    <div class="relative h-[108px] w-48 overflow-hidden rounded-lg border border-line-strong bg-ink shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]">
+      <span class="cat-tile absolute inset-y-0 right-0 w-1/2"></span>
+      <b class="h-hero absolute left-3 top-3 text-[22px] leading-none text-surface">I TRIED<br />IT ALL</b>
+      <span class="absolute bottom-2 right-2 flex h-7 w-10 items-center justify-center rounded-md bg-danger text-[12px] text-white">▶</span>
+      <span class="num absolute bottom-2 left-2 rounded bg-black/70 px-1 text-[9px] text-white">1280 × 720</span>
+    </div>
+  )}
+</div>

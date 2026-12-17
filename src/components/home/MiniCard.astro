@@ -1,0 +1,29 @@
+---
+import type { Tool } from '../../data/registry.ts';
+import { categoryIcons } from '../../data/icons.ts';
+import { short } from '../../data/look.ts';
+import { toolHref } from '../../lib/paths.ts';
+interface Props { tool: Tool; tile?: boolean }
+const { tool, tile } = Astro.props;
+const icon = tool.ready?.icon ?? categoryIcons[tool.category];
+---
+{tile ? (
+  <a href={toolHref(tool.slug)} class="card lift group flex min-h-[170px] flex-col justify-between gap-6 p-5 text-ink no-underline">
+    <span class="flex items-start justify-between">
+      <span class="cat-tile flex h-12 w-12 items-center justify-center rounded-xl" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={icon}/></svg></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"><path d="M7 17L17 7M8 7h9v9"/></svg>
+    </span>
+    <span class="flex flex-col gap-1">
+      <span class="h-display text-[19px] font-bold tracking-[-0.02em]">{tool.name}</span>
+      <span class="text-[14px] leading-snug text-muted">{short(tool)}</span>
+    </span>
+  </a>
+) : (
+  <a href={toolHref(tool.slug)} class="card lift flex items-start gap-3 p-4 text-ink no-underline">
+    <span class="cat-tile flex h-10 w-10 flex-none items-center justify-center rounded-lg" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={icon}/></svg></span>
+    <span class="flex min-w-0 flex-col gap-0.5">
+      <span class="text-[15px] font-semibold leading-snug">{tool.name}</span>
+      <span class="text-[13px] leading-snug text-muted">{short(tool)}</span>
+    </span>
+  </a>
+)}

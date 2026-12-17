@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+tests/out/
+public/vendor
+
+# Local only: research notes, mockups, editor and agent settings
+reports/
+research_notes/
+mockups/
+docs/jellykit-feature-parity.md
+.claude/
+.env*
+*.log

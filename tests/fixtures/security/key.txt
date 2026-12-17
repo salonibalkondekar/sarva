@@ -1,0 +1,3 @@
+# created: by the test
+# public key: age1rp576r45w9wwcfs2x78gulp5lpkx4sl2c22n97avftuvehtn652qd5uyql
+AGE-SECRET-KEY-14GMHLDWV2WL3Q2UQ70H3877JPPV5KGPJMAYDN7GC7S6VR84XV4AQWDMG7H
