@@ -29,8 +29,9 @@ function Storage() {
   }, []);
 
   async function erase() {
-    if (!window.confirm('Erase everything Sarva has stored in this browser? Your theme, favourites and recent tools will be reset.')) return;
-    Object.keys(localStorage).filter((k) => k.startsWith('sarva-')).forEach((k) => localStorage.removeItem(k));
+    if (!window.confirm('Erase everything Sarva has stored in this browser? Your theme, favourites, recent tools and saved tool settings will be reset.')) return;
+    const ours = (k: string) => k.startsWith('sarva-') || k.startsWith('sarva:');
+    for (const store of [localStorage, sessionStorage]) Object.keys(store).filter(ours).forEach((k) => store.removeItem(k));
     await new Promise<void>((resolve) => {
       const req = indexedDB.deleteDatabase('sarva');
       req.onsuccess = req.onerror = req.onblocked = () => resolve();
